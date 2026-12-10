@@ -67,7 +67,7 @@ def show_results(rows: list[dict]) -> None:
     st.caption("Прибыль указана до аренды, зарплат, налогов и других общих расходов.")
 
 
-def show_cup_model() -> None:
+def show_cup_model():
     st.subheader("Модель кофейни за месяц")
     st.write("Прибыль = (цена − расходы на чашку) × q − постоянные расходы − k × q².")
     price = st.number_input("Цена чашки, ₽", 0.0, 1e9, 150.0)
