@@ -21,35 +21,35 @@ class DataTests(unittest.TestCase):
 
     def test_non_integer_has_line_and_column(self) -> None:
         text = (
-            "product,sold_quantity,returned_quantity,resellable_returns,"
-            "sale_price_rub,purchase_price_rub\n"
+            "product,sold,returned,resellable,"
+            "sale_price,purchase_price\n"
             "Хлеб,много,0,0,80,45\n"
         )
-        with self.assertRaisesRegex(ValueError, "Строка 2.*sold_quantity.*целое число"):
+        with self.assertRaisesRegex(ValueError, "Строка 2.*sold.*целое число"):
             read_sales_csv(text)
 
     def test_negative_price_is_rejected(self) -> None:
         text = (
-            "product,sold_quantity,returned_quantity,resellable_returns,"
-            "sale_price_rub,purchase_price_rub\n"
+            "product,sold,returned,resellable,"
+            "sale_price,purchase_price\n"
             "Хлеб,2,0,0,-80,45\n"
         )
-        with self.assertRaisesRegex(ValueError, "sale_price_rub.*отрицательным"):
+        with self.assertRaisesRegex(ValueError, "sale_price.*отрицательным"):
             read_sales_csv(text)
 
     def test_returns_cannot_exceed_sales(self) -> None:
         text = (
-            "product,sold_quantity,returned_quantity,resellable_returns,"
-            "sale_price_rub,purchase_price_rub\n"
+            "product,sold,returned,resellable,"
+            "sale_price,purchase_price\n"
             "Хлеб,2,3,1,80,45\n"
         )
         with self.assertRaisesRegex(ValueError, "возвратов больше"):
             read_sales_csv(text)
 
-    def test_resellable_returns_cannot_exceed_all_returns(self) -> None:
+    def test_resellable_cannot_exceed_all_returns(self) -> None:
         text = (
-            "product,sold_quantity,returned_quantity,resellable_returns,"
-            "sale_price_rub,purchase_price_rub\n"
+            "product,sold,returned,resellable,"
+            "sale_price,purchase_price\n"
             "Хлеб,3,1,2,80,45\n"
         )
         with self.assertRaisesRegex(ValueError, "пригодных к перепродаже"):
@@ -64,49 +64,49 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(
             totals,
             {
-                "revenue_rub": 21470,
-                "cost_of_goods_rub": 16235,
-                "profit_rub": 5235,
+                "revenue": 21470,
+                "costs": 16235,
+                "profit": 5235,
                 "margin_percent": 24.38,
             },
         )
 
     def test_repeated_products_are_grouped_and_negative_profit_is_kept(self) -> None:
         text = (
-            "product,sold_quantity,returned_quantity,resellable_returns,"
-            "sale_price_rub,purchase_price_rub\n"
+            "product,sold,returned,resellable,"
+            "sale_price,purchase_price\n"
             "Шоколад,2,1,0,50,40\n"
             "Шоколад,1,0,0,50,40\n"
         )
         products = calculate_products(read_sales_csv(text))
         self.assertEqual(len(products), 1)
-        self.assertEqual(products[0]["revenue_rub"], 100)
-        self.assertEqual(products[0]["cost_of_goods_rub"], 120)
-        self.assertEqual(products[0]["profit_rub"], -20)
+        self.assertEqual(products[0]["revenue"], 100)
+        self.assertEqual(products[0]["costs"], 120)
+        self.assertEqual(products[0]["profit"], -20)
         self.assertEqual(products[0]["margin_percent"], -20.0)
 
     def test_full_return_has_zero_revenue_and_resellable_cost(self) -> None:
         text = (
-            "product,sold_quantity,returned_quantity,resellable_returns,"
-            "sale_price_rub,purchase_price_rub\n"
+            "product,sold,returned,resellable,"
+            "sale_price,purchase_price\n"
             "Чай,2,2,2,100,60\n"
         )
         products = calculate_products(read_sales_csv(text))
-        self.assertEqual(products[0]["revenue_rub"], 0)
-        self.assertEqual(products[0]["cost_of_goods_rub"], 0)
-        self.assertEqual(products[0]["profit_rub"], 0)
+        self.assertEqual(products[0]["revenue"], 0)
+        self.assertEqual(products[0]["costs"], 0)
+        self.assertEqual(products[0]["profit"], 0)
         self.assertIsNone(products[0]["margin_percent"])
 
     def test_full_non_resellable_return_is_a_loss(self) -> None:
         text = (
-            "product,sold_quantity,returned_quantity,resellable_returns,"
-            "sale_price_rub,purchase_price_rub\n"
+            "product,sold,returned,resellable,"
+            "sale_price,purchase_price\n"
             "Чай,2,2,0,100,60\n"
         )
         products = calculate_products(read_sales_csv(text))
-        self.assertEqual(products[0]["revenue_rub"], 0)
-        self.assertEqual(products[0]["cost_of_goods_rub"], 120)
-        self.assertEqual(products[0]["profit_rub"], -120)
+        self.assertEqual(products[0]["revenue"], 0)
+        self.assertEqual(products[0]["costs"], 120)
+        self.assertEqual(products[0]["profit"], -120)
         self.assertIsNone(products[0]["margin_percent"])
 
 

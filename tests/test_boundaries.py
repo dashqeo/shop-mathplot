@@ -16,19 +16,19 @@ class Boundaries(unittest.TestCase):
             (",2,0,0,1,1", "Строка 2.*название"),
             ('"Чай,2,0,0,1,1', "Строка 2.*кавычки"),
             ("Чай,1000000001,0,0,1,1", "Строка 2.*максимум"),
-            ('"Чай\nчёрный",2,0,0,1,1\nХлеб,два,0,0,1,1', "Строка 4.*sold_quantity"),
+            ('"Чай\nчёрный",2,0,0,1,1\nХлеб,два,0,0,1,1', "Строка 4.*sold"),
         ]:
             with self.subTest(record=record), self.assertRaisesRegex(ValueError, reason):
                 read_sales_csv(HEADER + record)
 
     def test_repeated_header(self) -> None:
         with self.assertRaisesRegex(ValueError, "повторяющиеся"):
-            read_sales_csv(HEADER.replace("sale_price_rub", "product"))
+            read_sales_csv(HEADER.replace("sale_price", "product"))
 
     def test_ties_prices_and_sort(self) -> None:
         rows = read_sales_csv(HEADER + "Б,3,1,1,20,10\n А ,1,0,0,22,10\nА,1,0,0,18,10")
         products = calculate_products(rows)
-        self.assertEqual([(p["product"], p["profit_rub"]) for p in products], [("А", 20), ("Б", 20)])
+        self.assertEqual([(p["product"], p["profit"]) for p in products], [("А", 20), ("Б", 20)])
         self.assertEqual(calculate_totals(products)["margin_percent"], 50)
 
     def test_valid_and_invalid_examples(self) -> None:
@@ -37,5 +37,5 @@ class Boundaries(unittest.TestCase):
             rows = read_sales_csv((folder / filename).read_text(encoding="utf-8"))
             totals = calculate_totals(calculate_products(rows))
             self.assertEqual(tuple(totals.values()), expected)
-        with self.assertRaisesRegex(ValueError, "Строка 3.*sold_quantity"):
+        with self.assertRaisesRegex(ValueError, "Строка 3.*sold"):
             read_sales_csv((folder / "invalid_sales.csv").read_text(encoding="utf-8"))
