@@ -1,7 +1,6 @@
 import streamlit as st
-from matplotlib.figure import Figure
 
-from calculations import calculate_products, calculate_totals
+from calculations import calculate_products, calculate_totals, plot_profit
 from data import read_demo_csv, read_sales_csv
 
 
@@ -46,23 +45,14 @@ def show_results(rows: list[dict]) -> None:
     st.dataframe(table, hide_index=True)
 
     st.subheader("Прибыль по товарам")
-    chart_products = products
-    if len(products) > 12:
-        chart_products = products[:6] + products[-6:]
-        st.caption("Показаны 6 первых и 6 последних товаров по прибыли.")
-    names = []
-    profits = []
-    for product in reversed(chart_products):
-        names.append(product["product"])
-        profits.append(product["profit_rub"])
-
-    fig = Figure(layout="constrained")
-    ax = fig.subplots()
-    ax.barh(names, profits)
-    ax.axvline(0)
-    ax.set_xlabel("Прибыль до общих расходов, ₽")
-    st.pyplot(fig)
-    st.caption("Прибыль указана до аренды, зарплат, налогов и других общих расходов.")
+    if st.checkbox("Показать график прибыли", value=True):
+        chart_products = products
+        if len(products) > 12:
+            chart_products = products[:6] + products[-6:]
+            st.caption("Показаны 6 первых и 6 последних товаров по прибыли.")
+        fig = plot_profit(chart_products)
+        st.pyplot(fig)
+        st.caption("Прибыль указана до аренды, зарплат, налогов и других общих расходов.")
 
 
 st.title("Какие товары приносят магазину деньги?")

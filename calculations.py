@@ -1,3 +1,6 @@
+from matplotlib.figure import Figure
+
+
 def product_sort_key(product: dict) -> tuple:
     return -product["profit_rub"], product["product"]
 
@@ -64,3 +67,19 @@ def calculate_totals(products: list[dict]) -> dict:
         "profit_rub": profit,
         "margin_percent": margin,
     }
+
+
+def plot_profit(products: list[dict]) -> Figure:
+    names = []
+    profits = []
+    for product in products:
+        names.append(product["product"])
+        profits.append(product["profit_rub"])
+
+    fig = Figure(layout="constrained")
+    ax = fig.subplots()
+    ax.barh(names, profits)
+    ax.invert_yaxis()
+    ax.axvline(0, color="gray")
+    ax.set_xlabel("Прибыль до общих расходов, ₽")
+    return fig
