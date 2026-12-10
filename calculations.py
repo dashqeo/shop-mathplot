@@ -1,33 +1,3 @@
-from math import ceil
-
-from matplotlib.figure import Figure
-
-
-def profit(q: int, unit_margin: float, fixed: float, k: float) -> float:
-    extra_cost = k * q**2
-    return q * unit_margin - fixed - extra_cost
-
-
-def mathplot(price: float, cost: float, fixed: float, k: float, limit: int) -> Figure:
-    step = ceil(limit / 500)
-    cups = list(range(0, limit, step))
-    cups.append(limit)
-
-    unit_margin = price - cost
-    profits = []
-    for q in cups:
-        monthly_profit = profit(q, unit_margin, fixed, k)
-        profits.append(monthly_profit)
-
-    fig = Figure()
-    ax = fig.subplots()
-    ax.plot(cups, profits)
-    ax.axhline(0)
-    ax.set_xlabel("Продано чашек за месяц")
-    ax.set_ylabel("Прибыль, ₽")
-    return fig
-
-
 def product_sort_key(product: dict) -> tuple:
     return -product["profit_rub"], product["product"]
 
