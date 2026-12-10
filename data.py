@@ -5,12 +5,22 @@ from pathlib import Path
 
 CSV_COLUMNS = [
     "product",
-    "sold_quantity",
-    "returned_quantity",
-    "resellable_returns",
-    "sale_price_rub",
-    "purchase_price_rub",
+    "sold",
+    "returned",
+    "resellable",
+    "sale_price",
+    "purchase_price",
 ]
+
+
+# Заголовки ранее сохранённых CSV переводим в текущие имена.
+PREVIOUS_COLUMNS = {
+    "sold_quantity": "sold",
+    "returned_quantity": "returned",
+    "resellable_returns": "resellable",
+    "sale_price_rub": "sale_price",
+    "purchase_price_rub": "purchase_price",
+}
 
 
 def check_header(header: list) -> None:
@@ -39,9 +49,9 @@ def check_row(row: dict, line: int) -> None:
         if number > 1_000_000_000:
             raise ValueError(f"Строка {line}, столбец «{column}»: максимум 1 000 000 000.")
 
-    sold = int(row["sold_quantity"])
-    returned = int(row["returned_quantity"])
-    resellable = int(row["resellable_returns"])
+    sold = int(row["sold"])
+    returned = int(row["returned"])
+    resellable = int(row["resellable"])
     if returned > sold:
         raise ValueError(f"Строка {line}: возвратов больше, чем продаж.")
     if resellable > returned:
@@ -56,7 +66,7 @@ def read_sales_csv(csv_text: str) -> list[dict]:
     rows = []
     line = 1
     try:
-        header = next(reader)
+        header = [PREVIOUS_COLUMNS.get(column, column) for column in next(reader)]
         check_header(header)
         line = reader.line_num + 1
         for values in reader:
