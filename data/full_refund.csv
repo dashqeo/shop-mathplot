@@ -1,2 +1,2 @@
-product,sold_quantity,returned_quantity,resellable_returns,sale_price_rub,purchase_price_rub
+product,sold,returned,resellable,sale_price,purchase_price
 Чай,2,2,0,100,60

@@ -1,4 +1,4 @@
-product,sold_quantity,returned_quantity,resellable_returns,sale_price_rub,purchase_price_rub
+product,sold,returned,resellable,sale_price,purchase_price
 Яблоки,50,5,4,120,70
 Хлеб,40,5,5,80,45
 Кофе,20,3,1,450,300
