@@ -29,7 +29,7 @@ py -3.14 -m venv .venv
 Выберите демонстрационные данные или загрузите свой CSV в UTF-8. Программа принимает ровно такие столбцы (порядок не важен):
 
 ```csv
-product,sold_quantity,returned_quantity,resellable_returns,sale_price_rub,purchase_price_rub
+product,sold,returned,resellable,sale_price,purchase_price
 Чай,10,2,1,100,60
 ```
 
@@ -86,5 +86,5 @@ python -m unittest discover -s tests -v
 | Файл | Что должно появиться |
 |---|---|
 | tea.csv | Чай, 800 ₽ выручки, 540 ₽ себестоимости, 260 ₽ прибыли, 32,50% |
-| invalid_sales.csv | Строка 3, столбец sold_quantity, требуется целое число. Предыдущий отчёт исчезает |
+| invalid_sales.csv | Строка 3, столбец sold, требуется целое число. Предыдущий отчёт исчезает |
 | full_refund.csv | Полный возврат испорченного чая. Выручка 0 ₽, себестоимость 120 ₽, прибыль −120 ₽, маржа — |

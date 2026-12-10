@@ -20,25 +20,25 @@ def show_results(rows: list[dict]) -> None:
 
     st.subheader("Итоги по магазину")
     a, b, c, d = st.columns(4)
-    a.metric("Выручка после возвратов", money_text(totals["revenue_rub"]))
-    b.metric("Себестоимость", money_text(totals["cost_of_goods_rub"]))
-    c.metric("Прибыль до общих расходов", money_text(totals["profit_rub"]))
+    a.metric("Выручка после возвратов", money_text(totals["revenue"]))
+    b.metric("Себестоимость", money_text(totals["costs"]))
+    c.metric("Прибыль до общих расходов", money_text(totals["profit"]))
     d.metric("Маржинальность", percent_text(totals["margin_percent"]))
 
     best = products[0]
     worst = products[-1]
-    st.write("Максимальная прибыль:", best["product"], money_text(best["profit_rub"]))
-    st.write("Минимальная прибыль:", worst["product"], money_text(worst["profit_rub"]))
+    st.write("Максимальная прибыль:", best["product"], money_text(best["profit"]))
+    st.write("Минимальная прибыль:", worst["product"], money_text(worst["profit"]))
 
     st.subheader("Показатели по товарам")
     table = []
     for product in products:
         row = {
             "Товар": product["product"],
-            "Выручка": money_text(product["revenue_rub"]),
-            "Себестоимость": money_text(product["cost_of_goods_rub"]),
-            "В том числе списанные возвраты": money_text(product["write_off_rub"]),
-            "Прибыль до общих расходов": money_text(product["profit_rub"]),
+            "Выручка": money_text(product["revenue"]),
+            "Себестоимость": money_text(product["costs"]),
+            "В том числе списанные возвраты": money_text(product["written_off"]),
+            "Прибыль до общих расходов": money_text(product["profit"]),
             "Маржинальность": percent_text(product["margin_percent"]),
         }
         table.append(row)
