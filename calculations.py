@@ -83,3 +83,25 @@ def plot_profit(products: list[dict]) -> Figure:
     ax.axvline(0, color="red")
     ax.set_xlabel("Прибыль до общих расходов")
     return fig
+
+
+def plot_period_profit(profits: list[int]) -> Figure:
+    periods = range(1, len(profits) + 1)
+    fig = Figure(layout="constrained")
+    ax = fig.subplots()
+    ax.grid(axis="y", color="#e3eaf3")
+    ax.axhline(0, color="#9aacc2")
+    ax.plot(periods, profits, marker="o", color="#2761bc")
+    ax.set_xticks(periods)
+    ax.set_xlabel("Период")
+    ax.set_ylabel("Прибыль до общих расходов, ₽")
+    ax.margins(x=0.1, y=0.2)
+    for period, profit in enumerate(profits, start=1):
+        color = "#2761bc"
+        offset = 8
+        if profit < 0:
+            color = "#bd4f5c"
+            offset = -16
+        ax.annotate(str(profit), (period, profit), xytext=(0, offset),
+                    textcoords="offset points", ha="center", color=color)
+    return fig

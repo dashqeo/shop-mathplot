@@ -7,7 +7,7 @@ import tkinter.ttk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.ticker import MaxNLocator
 
-from calculations import calculate_products, calculate_totals, plot_profit
+from calculations import calculate_products, calculate_totals, plot_profit, plot_period_profit
 from data import read_demo_csv, read_sales_csv
 
 
@@ -20,22 +20,12 @@ FONT_FAMILY = 'Helvetica Neue'
 FONT = (FONT_FAMILY, 13)
 
 
+profits = []
+
+
 def money_text(amount):
-    l = []
-    c = 0
-    s = ''
-    while amount > 0:
-        l.append(amount % 10)
-        amount //= 10
-    for i in l:
-        c += 1
-        if c == 3:
-            s += f'{i} '
-        else:
-            s += f'{i}'
-    s = s[::-1]
-    s = s + ' руб.'
-    return s
+    return f'{amount:,}'.replace(',', ' ') + ' руб.'
+
 
 def percent_text(value):
     if value is None:
@@ -112,6 +102,26 @@ def show_report(csv_text):
     canvas = FigureCanvasTkAgg(figure, master=chart_area)
     canvas.draw()
     canvas.get_tk_widget().pack(fill='both', expand=True)
+    return totals['profit']
+
+
+def show_periods():
+    for widget in period_chart.winfo_children():
+        widget.destroy()
+
+    if not profits:
+        tkinter.ttk.Label(period_chart, style='Note.TLabel', text='Откройте CSV за первый период.').pack()
+        return
+
+    figure = plot_period_profit(profits)
+    canvas = FigureCanvasTkAgg(figure, master=period_chart)
+    canvas.draw()
+    canvas.get_tk_widget().pack(fill='both', expand=True)
+
+
+def clear_periods():
+    profits.clear()
+    show_periods()
 
 
 def open_demo():
@@ -130,7 +140,10 @@ def open_csv():
 
     try:
         with open(path, encoding='utf-8-sig', newline='') as file:
-            show_report(file.read())
+            profit = show_report(file.read())
+        profits.append(profit)
+        show_periods()
+        tabs.select(period_area)
     except UnicodeDecodeError:
         tkinter.messagebox.showerror('Ошибка', 'Сохраните CSV в кодировке UTF-8 и откройте снова.')
     except OSError:
@@ -217,6 +230,13 @@ table_area = tkinter.ttk.Frame(tabs)
 chart_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
 tabs.add(table_area, text='Показатели по товарам')
 tabs.add(chart_area, text='График прибыли')
+period_area = tkinter.ttk.Frame(tabs, style='Card.TFrame', padding=12)
+tabs.add(period_area, text='Прибыль по периодам')
+tkinter.ttk.Button(period_area, text='Очистить историю', command=clear_periods).pack(side='bottom')
+tkinter.ttk.Label(period_area, style='Note.TLabel', text='Один CSV — один период. Открывайте файлы по порядку. Демоданные не учитываются.').pack()
+period_chart = tkinter.ttk.Frame(period_area, style='Card.TFrame')
+period_chart.pack(fill='both', expand=True)
+show_periods()
 
 columns = ('Товар', 'Выручка', 'Себестоимость', 'Списанные возвраты', 'Прибыль до общих расходов', 'Маржинальность')
 table = tkinter.ttk.Treeview(table_area, columns=columns, show='headings')
