@@ -10,17 +10,6 @@ CSV_COLUMNS = [
     "purchase_price",
 ]
 
-
-# Заголовки ранее сохранённых CSV переводим в текущие имена.
-PREVIOUS_COLUMNS = {
-    "sold_quantity": "sold",
-    "returned_quantity": "returned",
-    "resellable_returns": "resellable",
-    "sale_price_rub": "sale_price",
-    "purchase_price_rub": "purchase_price",
-}
-
-
 def check_header(header: list) -> None:
     if len(header) != len(set(header)):
         raise ValueError("В заголовке CSV есть повторяющиеся столбцы.")
@@ -34,7 +23,7 @@ def check_header(header: list) -> None:
 
 
 def check_row(row: dict, line: int) -> None:
-    if row["product"] == "":
+    if row["product"].strip() == "":
         raise ValueError("Строка " + str(line) + ": название товара не должно быть пустым.")
 
     for column in CSV_COLUMNS[1:]:
@@ -64,7 +53,10 @@ def read_sales_csv(csv_text: str) -> list[dict]:
     rows = []
     line = 1
     try:
-        header = [PREVIOUS_COLUMNS.get(column, column) for column in next(reader)]
+        try:
+            header = next(reader)
+        except StopIteration: 
+            raise ValueError("В CSV нет заголовка.")
         check_header(header)
         line = reader.line_num + 1
         for values in reader:
@@ -86,7 +78,6 @@ def read_sales_csv(csv_text: str) -> list[dict]:
     if not rows:
         raise ValueError("В CSV есть заголовок, но нет строк с данными.")
     return rows
-
 def read_demo_csv() -> str:
     path = Path(__file__).parent / "data" / "demo_sales.csv"
     with path.open(encoding="utf-8-sig", newline="") as file:
