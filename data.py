@@ -1,8 +1,6 @@
 import csv
 from io import StringIO
 from pathlib import Path
-
-
 CSV_COLUMNS = [
     "product",
     "sold",
@@ -29,38 +27,38 @@ def check_header(header: list) -> None:
 
     for column in CSV_COLUMNS:
         if column not in header:
-            raise ValueError(f"Неверные столбцы CSV. Не хватает столбца «{column}».")
+            raise ValueError("Неверные столбцы CSV. Не хватает столбца «" + column + "».")
     for column in header:
         if column not in CSV_COLUMNS:
-            raise ValueError(f"Неверные столбцы CSV. Лишний столбец «{column}».")
+            raise ValueError("Неверные столбцы CSV. Лишний столбец «" + column + "».")
 
 
 def check_row(row: dict, line: int) -> None:
     if row["product"] == "":
-        raise ValueError(f"Строка {line}: название товара не должно быть пустым.")
+        raise ValueError("Строка " + str(line) + ": название товара не должно быть пустым.")
 
     for column in CSV_COLUMNS[1:]:
         try:
             number = int(row[column])
         except ValueError:
-            raise ValueError(f"Строка {line}, столбец «{column}»: нужно целое число.")
+            raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: нужно целое число.")
         if number < 0:
-            raise ValueError(f"Строка {line}, столбец «{column}»: число не может быть отрицательным.")
+            raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: число не может быть отрицательным.")
         if number > 1_000_000_000:
-            raise ValueError(f"Строка {line}, столбец «{column}»: максимум 1 000 000 000.")
+            raise ValueError("Строка " + str(line) + ", столбец «" + column + "»: максимум 1 000 000 000.")
 
     sold = int(row["sold"])
     returned = int(row["returned"])
     resellable = int(row["resellable"])
     if returned > sold:
-        raise ValueError(f"Строка {line}: возвратов больше, чем продаж.")
+        raise ValueError("Строка " + str(line) + ": не может быть возвращено товаров больше, чем было продано.")
     if resellable > returned:
-        raise ValueError(f"Строка {line}: пригодных к перепродаже возвратов больше общего числа возвратов.")
+        raise ValueError("Строка " + str(line) + ": не может быть товаров для перепродажи больше, чем было возвращено.")
 
 
 def read_sales_csv(csv_text: str) -> list[dict]:
     if csv_text.strip() == "":
-        raise ValueError("Файл пуст. Добавьте заголовок и строки с продажами.")
+        raise ValueError("Загружен пустой файл, нужно добавить данные.")
 
     reader = csv.reader(StringIO(csv_text, newline=""), strict=True)
     rows = []
@@ -71,10 +69,9 @@ def read_sales_csv(csv_text: str) -> list[dict]:
         line = reader.line_num + 1
         for values in reader:
             if not values:
-                raise ValueError(f"Строка {line}: пустая строка внутри таблицы.")
+                raise ValueError("Строка " + str(line) + ": пустая строка внутри таблицы.")
             if len(values) != len(header):
-                raise ValueError(f"Строка {line}: ожидается {len(header)} полей с разделителем запятая.")
-
+                raise ValueError("Строка " + str(line) + ": ожидается " + str(len(header)) + " полей, которые разделены запятой.")
             row = {}
             for i in range(len(header)):
                 column = header[i]
@@ -84,12 +81,11 @@ def read_sales_csv(csv_text: str) -> list[dict]:
             rows.append(row)
             line = reader.line_num + 1
     except csv.Error:
-        raise ValueError(f"Строка {line}: проверьте кавычки и разделители в CSV.")
+        raise ValueError("Строка " + str(line) + ": проверьте кавычки и разделители в CSV.")
 
     if not rows:
         raise ValueError("В CSV есть заголовок, но нет строк с данными.")
     return rows
-
 
 def read_demo_csv() -> str:
     path = Path(__file__).parent / "data" / "demo_sales.csv"
