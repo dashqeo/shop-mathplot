@@ -3,6 +3,7 @@ import tkinter.filedialog
 import tkinter.font
 import tkinter.messagebox
 import tkinter.ttk
+from textwrap import fill
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.ticker import MaxNLocator
@@ -67,14 +68,7 @@ def show_report(csv_text):
             stripe = 'even'
         else:
             stripe = 'odd'
-        values = (
-            ' '.join(product['product'].split()),
-            money_text(product['revenue']),
-            money_text(product['costs']),
-            money_text(product['written_off']),
-            money_text(product['profit']),
-            percent_text(product['margin_percent']),
-        )
+        values = (' '.join(product['product'].split()), money_text(product['revenue']), money_text(product['costs']), money_text(product['written_off']), money_text(product['profit']), percent_text(product['margin_percent']))
         table.insert('', 'end', tags=(stripe,), values=values)
         for column, value in zip(columns, values):
             widths[column] = max(widths[column], table_font.measure(value) + 32)
@@ -96,7 +90,7 @@ def show_report(csv_text):
     axes = figure.axes[0]
     axes.spines[:].set_visible(False)
     axes.tick_params(axis='both', length=0, colors=MUTED, labelsize=10)
-    names = [' '.join(product['product'].split()) for product in chart_products]
+    names = [fill(product['product'], width=30) for product in chart_products]
     axes.set_yticks(range(len(names)), labels=names)
     axes.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
     axes.xaxis.set_major_formatter(lambda value, _: f'{value:,.0f}'.replace(',', ' '))
@@ -177,12 +171,7 @@ tkinter.ttk.Button(header, text='Демоданные', command=open_demo).pack(
 
 metrics = tkinter.ttk.Frame(content, style='Page.TFrame')
 metrics.pack(fill='x', pady=(0, 12))
-metric_titles = {
-    'revenue': 'Выручка после возвратов',
-    'costs': 'Себестоимость',
-    'profit': 'Прибыль',
-    'margin_percent': 'Маржинальность',
-}
+metric_titles = {'revenue': 'Выручка после возвратов', 'costs': 'Себестоимость', 'profit': 'Прибыль', 'margin_percent': 'Маржинальность'}
 metric_values = {}
 for position, (key, title) in enumerate(metric_titles.items()):
     metrics.columnconfigure(position, weight=1, uniform='metrics')
